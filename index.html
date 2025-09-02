@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SDR Compensation Calculator</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        'inter': ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        primary: {
+                            50: '#f0f9ff',
+                            100: '#e0f2fe',
+                            200: '#bae6fd',
+                            300: '#7dd3fc',
+                            400: '#38bdf8',
+                            500: '#0ea5e9',
+                            600: '#0284c7',
+                            700: '#0369a1',
+                            800: '#075985',
+                            900: '#0c4a6e',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+    </style>
+</head>
+<body class="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 py-8 px-4">
+    <div class="max-w-6xl mx-auto">
+        <!-- Header -->
+        <div class="text-center mb-8">
+            <h1 class="text-4xl font-bold text-gray-800 mb-4">SDR Compensation Calculator</h1>
+            <p class="text-lg text-gray-600">Calculate your potential earnings with meetings, quota attainment, and commission accelerators</p>
+        </div>
+
+        <!-- Input Form -->
+        <div class="bg-white rounded-xl shadow-lg p-8 mb-8">
+            <h2 class="text-2xl font-bold text-gray-800 mb-6 text-center">📝 Input Parameters</h2>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
+                <div class="space-y-2">
+                    <label class="block text-sm font-medium text-gray-700">Number of Meetings</label>
+                    <input type="number" id="meetings" placeholder="Enter meetings" value="10" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent">
+                    <p class="text-xs text-gray-500">Total meetings completed this period</p>
+                </div>
+
+                <div class="space-y-2">
+                    <label class="block text-sm font-medium text-gray-700">Monthly Quota</label>
+                    <input type="number" id="quota" placeholder="Enter quota" value="10" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent">
+                    <p class="text-xs text-gray-500">Target meetings per month</p>
+                </div>
+
+                <div class="space-y-2">
+                    <label class="block text-sm font-medium text-gray-700">Annual Base Salary (€)</label>
+                    <input type="number" id="baseSalary" placeholder="Enter salary" value="47000" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent">
+                    <p class="text-xs text-gray-500">Guaranteed annual compensation</p>
+                </div>
+
+                <div class="space-y-2">
+                    <label class="block text-sm font-medium text-gray-700">Base Commission per Meeting (€)</label>
+                    <input type="number" id="commissionPerMeeting" placeholder="Enter commission" value="150" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent">
+                    <p class="text-xs text-gray-500">Base commission per meeting</p>
+                </div>
+
+                <div class="space-y-2">
+                    <label class="block text-sm font-medium text-gray-700">Tax Rate (%)</label>
+                    <input type="number" id="taxRate" placeholder="30" value="30" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent">
+                    <p class="text-xs text-gray-500">Estimated tax rate</p>
+                </div>
+            </div>
+
+            <!-- Commission Tiers -->
+            <div class="bg-gray-50 rounded-lg p-6 mb-6">
+                <h3 class="text-lg font-semibold text-gray-800 mb-4">💰 Commission Tiers</h3>
+                <p class="text-sm text-gray-600 mb-4">
+                    Enter the flat commission amount per meeting for each tier in euros.
+                </p>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="space-y-2">
+                        <label class="block text-sm font-medium text-gray-700">101-150% Tier Rate (€)</label>
+                        <input type="number" id="accelerator2Rate" placeholder="185" value="185" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent">
+                        <p class="text-xs text-gray-500">Commission per meeting for 101-150% attainment</p>
+                    </div>
+
+                    <div class="space-y-2">
+                        <label class="block text-sm font-medium text-gray-700">150%+ Tier Rate (€)</label>
+                        <input type="number" id="accelerator3Rate" placeholder="225" value="225" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent">
+                        <p class="text-xs text-gray-500">Commission per meeting for 150%+ attainment</p>
+                    </div>
+                </div>
+            </div>
+
+            <button onclick="calculateCompensation()" class="w-full bg-gradient-to-r from-primary-600 to-primary-700 text-white font-semibold py-4 px-6 rounded-lg hover:from-primary-700 hover:to-primary-800 transition-all duration-200 transform hover:-translate-y-1 hover:shadow-lg">
+                🧮 Calculate Compensation
+            </button>
+        </div>
+
+        <!-- Results Section -->
+        <div id="resultsSection" class="hidden space-y-8">
+            <!-- Performance Overview Header -->
+            <div id="performanceHeader" class="bg-gradient-to-r from-primary-600 to-primary-700 rounded-xl shadow-lg p-8 text-white text-center mb-8">
+                <h2 class="text-3xl font-bold mb-4">📊 Performance Overview</h2>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="bg-white/20 backdrop-blur-sm rounded-lg p-6 border border-white/30">
+                        <div id="quotaAttainmentDisplay" class="text-4xl font-bold mb-2">0%</div>
+                        <div class="text-lg opacity-90">Quota Attainment</div>
+                    </div>
+                    
+                    <div class="bg-white/20 backdrop-blur-sm rounded-lg p-6 border border-white/30">
+                        <div id="totalMeetingsDisplay" class="text-4xl font-bold mb-2">0</div>
+                        <div class="text-lg opacity-90">Total Meetings</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tier Cards - 3 boxes side by side -->
+            <div id="tierCards" class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                <!-- Tier cards will be populated here -->
+            </div>
+
+            <!-- Profit & Loss Section -->
+            <div id="profitLossSection" class="bg-gray-50 rounded-xl p-6 border border-gray-200 mb-8">
+                <!-- Profit & Loss content will be populated here -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Utility functions
+        const formatCurrency = (amount) => {
+            return new Intl.NumberFormat('de-DE', {
+                style: 'currency',
+                currency: 'EUR',
+                minimumFractionDigits: 0,
+                maximumFractionDigits: 0
+            }).format(amount);
+        };
+
+        const calculateTierBreakdown = (meetings, quota, commissionPerMeeting, accelerator2Rate, accelerator3Rate) => {
+            // Use flat euro amounts directly (no multipliers needed)
+            const tier1Rate = accelerator2Rate;
+            const tier2Rate = accelerator3Rate;
+
+            // Calculate meetings in each tier
+            const baseTierMeetings = Math.min(meetings, quota);
+            const tier1Meetings = Math.max(0, Math.min(meetings - quota, quota * 0.5));
+            const tier2Meetings = Math.max(0, meetings - quota - (quota * 0.5));
+
+            // Calculate commission for each tier using flat rates
+            const baseTierCommission = baseTierMeetings * commissionPerMeeting;
+            const tier1Commission = tier1Meetings * tier1Rate;
+            const tier2Commission = tier2Meetings * tier2Rate;
+
+            return {
+                baseTierMeetings,
+                tier1Meetings,
+                tier2Meetings,
+                baseTierCommission,
+                tier1Commission,
+                tier2Commission,
+                totalCommission: baseTierCommission + tier1Commission + tier2Commission,
+                tier1Rate,
+                tier2Rate
+            };
+        };
+
+        const createTierCard = (title, meetings, commission, rate, icon, isActive) => {
+            return `
+                <div class="bg-white rounded-xl shadow-lg p-6 border-2 transition-all duration-200 ${
+                    isActive 
+                        ? 'border-primary-500 shadow-primary-100' 
+                        : 'border-gray-200'
+                }">
+                    <div class="text-center">
+                        <div class="text-2xl mb-2">${icon}</div>
+                        <h3 class="text-lg font-semibold text-gray-800 mb-3">${title}</h3>
+                        
+                        <div class="space-y-2">
+                            <div class="text-3xl font-bold text-primary-600">
+                                ${meetings} meetings
+                            </div>
+                            
+                            ${isActive ? `
+                                <div class="text-sm text-gray-600">
+                                    ${meetings} × €${rate}
+                                </div>
+                                <div class="text-lg font-semibold text-gray-800">
+                                    = ${formatCurrency(commission)}
+                                </div>
+                            ` : `
+                                <div class="text-sm text-gray-400">
+                                    No meetings in this tier
+                                </div>
+                            `}
+                        </div>
+                    </div>
+                </div>
+            `;
+        };
+
+        const calculateCompensation = () => {
+            // Get form values
+            const meetings = parseFloat(document.getElementById('meetings').value) || 0;
+            const quota = parseFloat(document.getElementById('quota').value) || 0;
+            const baseSalary = parseFloat(document.getElementById('baseSalary').value) || 0;
+            const commissionPerMeeting = parseFloat(document.getElementById('commissionPerMeeting').value) || 0;
+            const accelerator2Rate = parseFloat(document.getElementById('accelerator2Rate').value) || 0;
+            const accelerator3Rate = parseFloat(document.getElementById('accelerator3Rate').value) || 0;
+            const taxRate = parseFloat(document.getElementById('taxRate').value) || 0;
+
+            if (!meetings || !quota || !baseSalary || !commissionPerMeeting) {
+                alert('Please fill in all required fields');
+                return;
+            }
+
+            // Calculate quota attainment
+            const quotaAttainment = quota > 0 ? (meetings / quota) * 100 : 0;
+
+            // Get tier breakdown
+            const tierBreakdown = calculateTierBreakdown(
+                meetings, 
+                quota, 
+                commissionPerMeeting, 
+                accelerator2Rate, 
+                accelerator3Rate
+            );
+
+            // Monthly calculations
+            const monthlyBaseSalary = baseSalary / 12;
+            const monthlyCommission = tierBreakdown.totalCommission; // Full commission for the period
+            const monthlyBeforeTax = monthlyBaseSalary + monthlyCommission;
+            const monthlyAfterTax = monthlyBeforeTax - (monthlyBeforeTax * (taxRate / 100));
+
+            // Annual calculations (based on monthly amounts)
+            const annualBeforeTax = monthlyBeforeTax * 12;
+            const annualAfterTax = monthlyAfterTax * 12;
+
+            // Update performance header
+            document.getElementById('quotaAttainmentDisplay').textContent = quotaAttainment.toFixed(1) + '%';
+            document.getElementById('totalMeetingsDisplay').textContent = meetings;
+
+            // Create tier cards
+            const tierCardsHTML = `
+                ${createTierCard(
+                    '🎯 100% Tier (Base Rate)',
+                    tierBreakdown.baseTierMeetings,
+                    tierBreakdown.baseTierCommission,
+                    commissionPerMeeting,
+                    '🎯',
+                    tierBreakdown.baseTierMeetings > 0
+                )}
+                
+                ${createTierCard(
+                    '🚀 101-150% Tier (Accelerated)',
+                    tierBreakdown.tier1Meetings,
+                    tierBreakdown.tier1Commission,
+                    tierBreakdown.tier1Rate,
+                    '🚀',
+                    tierBreakdown.tier1Meetings > 0
+                )}
+                
+                ${createTierCard(
+                    '⭐ 150%+ Tier (Premium)',
+                    tierBreakdown.tier2Meetings,
+                    tierBreakdown.tier2Commission,
+                    tierBreakdown.tier2Rate,
+                    '⭐',
+                    tierBreakdown.tier2Meetings > 0
+                )}
+            `;
+            document.getElementById('tierCards').innerHTML = tierCardsHTML;
+
+            // Create profit & loss section
+            const profitLossHTML = `
+                <h3 class="text-xl font-semibold text-gray-800 mb-6 text-center">💰 Profit & Loss Summary</h3>
+                
+                <div class="space-y-4">
+                    <!-- Total Commission -->
+                    <div class="bg-white rounded-lg p-4 border border-gray-200">
+                        <div class="text-sm text-gray-600 mb-1">Total Commission</div>
+                        <div class="text-2xl font-bold text-primary-600">€${Math.round(tierBreakdown.totalCommission).toLocaleString('de-DE')}</div>
+                    </div>
+
+                    <!-- Monthly Base Salary -->
+                    <div class="bg-white rounded-lg p-4 border border-gray-200">
+                        <div class="text-sm text-gray-600 mb-1">Monthly Base Salary</div>
+                        <div class="text-2xl font-bold text-gray-700">€${Math.round(baseSalary / 12).toLocaleString('de-DE')}</div>
+                    </div>
+
+                    <!-- Monthly Flow -->
+                    <div class="bg-white rounded-lg p-4 border border-gray-200">
+                        <div class="text-sm text-gray-600 mb-1">Monthly Gross (Before Tax)</div>
+                        <div class="text-2xl font-bold text-gray-800">€${Math.round(monthlyBeforeTax).toLocaleString('de-DE')}</div>
+                        <div class="text-xs text-gray-500 mt-1">Commission + Base Salary</div>
+                    </div>
+
+                    <div class="bg-white rounded-lg p-4 border border-gray-200">
+                        <div class="text-sm text-gray-600 mb-1">Tax Deduction (${taxRate}%)</div>
+                        <div class="text-2xl font-bold text-red-600">-€${Math.round(monthlyBeforeTax * (taxRate / 100)).toLocaleString('de-DE')}</div>
+                    </div>
+
+                    <div class="bg-white rounded-lg p-4 border-2 border-primary-500 bg-primary-50">
+                        <div class="text-sm text-gray-600 mb-1">Monthly Net (After Tax)</div>
+                        <div class="text-2xl font-bold text-primary-700">€${Math.round(monthlyAfterTax).toLocaleString('de-DE')}</div>
+                    </div>
+
+                    <!-- Annual Summary -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-6">
+                        <div class="bg-white rounded-lg p-4 border border-gray-200">
+                            <div class="text-sm text-gray-600 mb-1">Annual Gross (Before Tax)</div>
+                            <div class="text-xl font-bold text-gray-800">€${Math.round(annualBeforeTax).toLocaleString('de-DE')}</div>
+                        </div>
+
+                        <div class="bg-white rounded-lg p-4 border border-gray-200">
+                            <div class="text-sm text-gray-600 mb-1">Annual Net (After Tax)</div>
+                            <div class="text-xl font-bold text-gray-800">€${Math.round(annualAfterTax).toLocaleString('de-DE')}</div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            document.getElementById('profitLossSection').innerHTML = profitLossHTML;
+
+            // Show results
+            document.getElementById('resultsSection').classList.remove('hidden');
+        };
+
+        // Add event listeners for Enter key
+        document.addEventListener('DOMContentLoaded', function() {
+            const inputs = document.querySelectorAll('input');
+            inputs.forEach(input => {
+                input.addEventListener('keypress', function(e) {
+                    if (e.key === 'Enter') {
+                        calculateCompensation();
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+</html>
